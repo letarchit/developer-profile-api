@@ -61,3 +61,13 @@ print("-" * 50)
 # Close connection
 connection.close()
 
+class Developer: 
+    def __init__(self, name, language):
+        self.name = name
+        self.language = language
+
+
+developer = Developer("archit", "python")
+        
+
+sql = f"""INSERT INTO developers (name, language) VALUES ('{developer.name}', '{developer.language}')"""
