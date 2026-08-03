@@ -6,7 +6,6 @@ class Developer:
         self.language = language
 
 # 1. Function to map Python types to SQlite types
-
 def get_sqlite_type(value):
     if isinstance(value, int):
         return "INTEGER"
@@ -38,10 +37,42 @@ def create_table_from_object(cursor, table_name, obj):
 
 # execution
 
-developer = Developer(1, 'archit', 'python')
+developer = Developer(1, 'archit', 'javascript')
+developer = Developer(2, 'kevin', 'golong')
+developer = Developer(3, 'rahul', 'java')
+developer = Developer(4, 'rajesh', 'python')
 
+
+# connection? -> Python -> open a file -> talk to SQL lite
 conn = sqlite3.connect('company.db')
 cursor = conn.cursor()
 
+## create table structure
+
 create_table_from_object(cursor, "developers", developer)
 
+# Dynamically insert the object data into the table 
+column = ", ".join(developer.__dict__.keys())
+
+placeholders = ", ".join(['?'] * len(developer.__dict__))
+
+insert_sql = f"INSERT OR IGNORE INTO developers ({column}) VALUES ({placeholders})"
+
+cursor.execute(insert_sql, tuple(developer.__dict__.values()))
+
+conn.commit()
+
+def generate_select_all_sql():
+    return "SELECT * FROM developers"
+
+print("Select All", generate_select_all_sql())
+
+
+cursor.execute(generate_select_all_sql())
+
+rows  = cursor.fetchall()
+
+for row in rows:
+    print(f"ID: {row[0]} | {row[1]} | {row[2]}")
+
+conn.close()
