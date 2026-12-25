@@ -1,0 +1,63 @@
+
+[
+  {
+    "id": 1,
+    "text": "Python is widely used for artificial intelligence and machine learning."
+  },
+  {
+    "id": 2,
+    "text": "React is a JavaScript library for building user interfaces."
+  },
+  {
+    "id": 3,
+    "text": "PostgreSQL is an open-source relational database."
+  },
+  {
+    "id": 4,
+    "text": "Neural networks learn patterns from training data."
+  },
+  {
+    "id": 5,
+    "text": "Regular physical exercise improves cardiovascular health."
+  },
+  {
+    "id": 6,
+    "text": "Next.js is a React framework that supports server-side rendering."
+  },
+  {
+    "id": 7,
+    "text": "Transformers use attention mechanisms to process sequences."
+  },
+  {
+    "id": 8,
+    "text": "Protein consumption supports muscle growth and recovery."
+  },
+  {
+    "id": 9,
+    "text": "FastAPI is a Python framework for building REST APIs."
+  },
+  {
+    "id": 10,
+    "text": "The Earth revolves around the Sun."
+  },
+  {
+    "id": 11,
+    "text": "Large language models generate text by predicting tokens."
+  },
+  {
+    "id": 12,
+    "text": "Database indexes improve query performance."
+  },
+  {
+    "id": 13,
+    "text": "Resistance training helps increase muscular strength."
+  },
+  {
+    "id": 14,
+    "text": "Semantic search retrieves information based on meaning rather than exact keywords."
+  },
+  {
+    "id": 15,
+    "text": "TypeScript adds static type checking to JavaScript."
+  }
+]

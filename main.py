@@ -6,7 +6,7 @@ import db_models
 from pydantic import BaseModel, Field
 from llm_service import generate_response
 from fastapi import HTTPException
-
+from search_service import get_search_resources, search_documents
 
 from groq import (
     AuthenticationError,
@@ -15,7 +15,6 @@ from groq import (
     APITimeoutError,
     APIStatusError,
 )
-
 
 from services import (
     create_profile,
@@ -84,3 +83,27 @@ def generate_ai(request: PromptRequest):
 
     except APIStatusError:
         raise HTTPException(status_code=502, detail="AI provider request failed")
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=3, ge=1, le=15)
+
+
+@app.post("/search")
+def search(request: SearchRequest):
+    # Validate whitespace-only query
+    query = request.query.strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="Query must not be empty")
+    # Retrieve cached resources
+    documents, embeddings = get_search_resources()
+    # Perform semantic search
+    results = search_documents(
+        query,
+        documents,
+        embeddings,
+        top_k=request.top_k,
+    )
+    # Return response
+    return {"query": query, "results": results}
