@@ -1,71 +1,88 @@
+from http.client import HTTPException
+from sqlalchemy import select
+from database import SessionLocal
+from db_models import Developer
 from models import Profile
-from storage import load_profiles, save_profiles
-from fastapi import HTTPException
 
-import uuid
-
-# create POST /profile
 
 def create_profile(profile: Profile):
-    profile_data = profile.model_dump()
-    profiles = load_profiles()
-    profile_data["id"] = str(uuid.uuid4())
-    profiles.append(profile_data)
-    save_profiles(profiles)
-    return {
-        "message": "Profile created",
-        "profile": profile_data
-    }
+    db = SessionLocal()
 
-# GET /profiles
+    try:
+        developer = Developer(
+            name=profile.name, age=profile.age, experience=profile.experience
+        )
+
+        db.add(developer)
+        db.commit()
+        db.refresh(developer)
+
+        return developer
+
+    finally:
+        db.close()
+
 
 def get_profiles():
-     return load_profiles()
+    db = SessionLocal()
 
-# GET /profile{:id}
+    try:
+        statement = select(Developer)
+        developers = db.scalars(statement).all()
+        return developers
+    finally:
+        db.close()
 
-def get_profile(profile_id: str):
-    profiles = load_profiles()
-    for profile in profiles:
-        if profile["id"] == profile_id:
-             return profile
-    raise HTTPException(
-         status_code=404,
-         details='Profile not found'
-    )
 
-# PUT /profiles/{profile_id}
+def get_profile(profile_id: int):
+    db = SessionLocal()
 
-# client should be able to exist the existing fields
+    try:
+        statement = select(Developer).where(Developer.id == profile_id)
 
-def update_profile(profile_id: str, profile: Profile):
-     new_profile_data = profile.model_dump()
-     profiles = load_profiles()
+        developer = db.scalars(statement).first()
 
-     for index, profile in enumerate(profiles):
-          if profile['id'] == profile_id:
-            new_profile_data["id"] = profile_id
-            profiles[index] = new_profile_data
-            save_profiles(profiles)
-            return {
-                "message": "profile updated successfully",
-            }
-     raise HTTPException(
-            status_code=404,
-            detail='Profiles not found'
-        ) 
+        if developer is None:
+            raise HTTPException(status_code=404, details="Profile not found")
 
-def delete_profile(profile_id: str):
-    profiles = load_profiles()
-    for index, profile in enumerate(profiles):
-         if profile["id"] == profile_id:
-            del profiles[index]
-            save_profiles(profiles)
-            return {
-                 "message": "profile deleted successfully",
-            }
-    raise HTTPException(
-         status_code=404,
-         detail="profile not found"
-    )
-                
+        return developer
+
+    finally:
+        db.close()
+
+
+def update_profile(profile_id: int, profile: Profile):
+    db = SessionLocal()
+
+    try:
+        developer = db.get(Developer, profile_id)
+
+        if developer is None:
+            raise HTTPException(status_code=404, details="Profile doesn't exist")
+        developer.name = profile.name
+        developer.age = profile.age
+        developer.experience = profile.experience
+
+        db.commit()
+        db.refresh(developer)
+
+        return developer
+
+    finally:
+        db.close()
+
+
+def delete_profile(profile_id: int):
+    db = SessionLocal()
+
+    try:
+        developer = db.get(Developer, profile_id)
+
+        if developer is None:
+            raise HTTPException(status_code=404, details="Profile doesn't exist")
+
+        db.delete(developer)
+        db.commit()
+        return {"message": "Profile deleted successfully"}
+    finally:
+        db.close()
